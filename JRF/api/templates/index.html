@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="space-y-8">
+    <div class="animate-enter delay-200 group bg-gradient-to-br from-amber-500 to-orange-600 rounded-[2.5rem] p-6 shadow-[0_20px_40px_-10px_rgba(217,119,6,0.5)] border border-amber-400/50 relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-full bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10 mix-blend-overlay"></div>
+        <div class="relative z-10 flex items-center gap-6">
+             <div class="w-24 h-24 flex-shrink-0 bg-white/20 backdrop-blur-md rounded-2xl flex items-center justify-center shadow-inner ring-1 ring-white/30 overflow-hidden p-1 animate-float">
+                 <img src="{{ url_for('static', filename='logo.png') }}" class="w-full h-full object-cover rounded-xl shadow-md">
+            </div>
+            <div>
+                <h1 class="text-3xl font-bold mb-1 leading-tight text-white drop-shadow-sm">JRF Creamy<br>Peanut Butter</h1>
+                <p class="text-amber-100 text-xs font-medium opacity-90">Homemade • Premium • Delicious</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex items-center justify-between px-2 animate-enter delay-100">
+        <h2 class="text-xl font-bold text-stone-800 flex items-center gap-2"><i class="fas fa-fire text-orange-500"></i> Trending</h2>
+        <span class="text-xs font-bold bg-white px-3 py-1 rounded-full shadow-sm text-stone-400 border border-stone-100">{{ products|length }} Items</span>
+    </div>
+
+    <div class="grid grid-cols-1 gap-5 pb-20">
+        {% for item in products %}
+        <div class="product-card-item animate-enter delay-200 group bg-white/60 backdrop-blur-md rounded-[2rem] p-4 shadow-sm border border-white hover:border-amber-300 hover:shadow-[0_10px_30px_-10px_rgba(251,191,36,0.4)] transition-all duration-300 relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-br from-white via-transparent to-amber-50/50 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+            <div class="relative z-10 flex gap-5 items-center">
+                <div class="h-28 w-28 rounded-2xl bg-white flex items-center justify-center shadow-sm group-hover:scale-105 group-hover:rotate-3 transition-all duration-500 overflow-hidden border border-stone-100">
+                    {% if item.image %}
+                        <img src="{{ url_for('static', filename='uploads/' + item.image) }}" alt="{{ item.name }}" class="w-full h-full object-cover">
+                    {% else %}
+                        <i class="fas fa-jar text-4xl text-stone-200 group-hover:text-amber-500 transition-colors"></i>
+                    {% endif %}
+                </div>
+                <div class="flex-1 py-1">
+                    <div class="mb-2">
+                         {% if item.stock < 5 and item.stock > 0 %}
+                            <span class="text-[9px] font-black text-red-500 bg-red-50 border border-red-100 px-2 py-0.5 rounded-full mb-1 inline-block uppercase tracking-wider">Low Stock</span>
+                        {% endif %}
+                        <h3 class="font-bold text-lg text-stone-800 leading-tight group-hover:text-amber-700 transition-colors">{{ item.name }}</h3>
+                        <p class="text-stone-400 text-xs font-semibold">{{ item.size }}</p>
+                    </div>
+                    <div class="flex items-end justify-between mt-2">
+                        <span class="text-xl font-black text-stone-800 brand-font mb-1">₱{{ item.price }}</span>
+                        <div class="flex flex-col items-end gap-2">
+                            <div class="flex items-center bg-stone-100 rounded-lg p-1 border border-stone-200 h-8">
+                                <button onclick="changeQty('{{ item.id }}', -1)" class="w-6 h-full flex items-center justify-center text-stone-500 hover:text-amber-600 outline-none"><i class="fas fa-minus text-[10px]"></i></button>
+                                <input type="number" id="qty-{{ item.id }}" value="1" min="1" max="{{ item.stock }}" onchange="validateInput(this, {{ item.stock }})" class="w-8 bg-transparent text-center text-xs font-bold text-stone-800 outline-none p-0 appearance-none">
+                                <button onclick="changeQty('{{ item.id }}', 1)" class="w-6 h-full flex items-center justify-center text-stone-500 hover:text-amber-600 outline-none"><i class="fas fa-plus text-[10px]"></i></button>
+                            </div>
+                            <button onclick="addToCart(event, {{ item.id }})" 
+                               class="h-10 px-5 rounded-xl font-bold text-xs uppercase tracking-wide shadow-lg shadow-amber-100 transition-all duration-200 flex items-center gap-2 active:scale-90
+                               {% if item.stock > 0 %} bg-stone-900 text-white hover:bg-amber-500 hover:shadow-amber-400/50 {% else %} bg-stone-100 text-stone-400 cursor-not-allowed {% endif %}"
+                               {% if item.stock <= 0 %}disabled{% endif %}>
+                               {% if item.stock > 0 %} Add <i class="fas fa-plus"></i> {% else %} Sold Out {% endif %}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+function validateInput(input, maxStock) {
+    let val = parseInt(input.value);
+    if (isNaN(val) || val < 1) input.value = 1;
+    else if (val > maxStock) { input.value = maxStock; showToast("Max stock reached", "error"); }
+}
+function changeQty(id, change) {
+    const input = document.getElementById('qty-' + id);
+    let val = parseInt(input.value) + change;
+    const max = parseInt(input.getAttribute('max'));
+    if (val >= 1 && val <= max) input.value = val;
+}
+async function addToCart(e, id) {
+    const btn = e.currentTarget;
+    const originalHTML = btn.innerHTML;
+    const qty = parseInt(document.getElementById('qty-' + id).value || 1);
+    
+    // Confetti
+    const rect = btn.getBoundingClientRect();
+    confetti({ particleCount: 60, spread: 70, origin: { x: (rect.left + rect.width/2)/window.innerWidth, y: (rect.top + rect.height/2)/window.innerHeight }, colors: ['#d97706', '#fbbf24', '#ffffff'] });
+
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+    const res = await fetch('/api/add_to_cart', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({id: id, qty: qty}) });
+    
+    if(res.ok) {
+        btn.innerHTML = '<i class="fas fa-check"></i>';
+        btn.classList.replace('bg-stone-900', 'bg-green-500');
+        showToast("Added to stash!", "success");
+        setTimeout(() => location.reload(), 600); 
+    } else {
+        showToast("Not enough stock!", "error");
+        btn.innerHTML = originalHTML;
+    }
+}
+</script>
+<style>input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }</style>
+{% endblock %}

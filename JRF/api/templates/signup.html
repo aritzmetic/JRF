@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="flex flex-col items-center justify-center min-h-[70vh] animate-enter">
+    
+    <div class="w-full text-center mb-8">
+        <h2 class="text-2xl font-bold text-stone-800">Create Account</h2>
+    </div>
+
+    <div class="w-full bg-white p-6 rounded-3xl shadow-xl border border-stone-100">
+        {% if error %}
+        <div class="bg-red-50 text-red-500 text-xs font-bold p-3 rounded-xl mb-4 text-center">
+            {{ error }}
+        </div>
+        {% endif %}
+
+        <form action="/signup" method="POST" class="space-y-4">
+            <div class="space-y-1">
+                <label class="text-xs font-bold text-stone-500 ml-2">Full Name</label>
+                <input type="text" name="name" required
+                    class="w-full bg-stone-50 border-0 rounded-xl p-3 text-sm font-semibold focus:ring-2 focus:ring-amber-500 outline-none">
+            </div>
+
+            <div class="space-y-1">
+                <label class="text-xs font-bold text-stone-500 ml-2">Email</label>
+                <input type="email" name="email" required
+                    class="w-full bg-stone-50 border-0 rounded-xl p-3 text-sm font-semibold focus:ring-2 focus:ring-amber-500 outline-none">
+            </div>
+            
+            <div class="space-y-1">
+                <label class="text-xs font-bold text-stone-500 ml-2">Password</label>
+                <div class="relative">
+                    <input type="password" name="password" id="signupPass" required
+                        class="w-full bg-stone-50 border-0 rounded-xl p-3 text-sm font-semibold focus:ring-2 focus:ring-amber-500 outline-none pr-10">
+                    <button type="button" onclick="togglePass('signupPass', this)" class="absolute right-3 top-3.5 text-stone-400 hover:text-amber-600 outline-none">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="w-full bg-stone-900 text-white py-4 rounded-xl font-bold shadow-lg hover:bg-stone-800 transition mt-4">
+                Sign Up
+            </button>
+        </form>
+
+        <div class="mt-6 text-center text-xs font-medium text-stone-500">
+            Already have an account? <a href="/login" class="text-amber-600 font-bold hover:underline">Log In</a>
+        </div>
+    </div>
+</div>
+
+<script>
+function togglePass(inputId, btn) {
+    const input = document.getElementById(inputId);
+    const icon = btn.querySelector('i');
+    if (input.type === "password") {
+        input.type = "text";
+        icon.classList.replace('fa-eye', 'fa-eye-slash');
+    } else {
+        input.type = "password";
+        icon.classList.replace('fa-eye-slash', 'fa-eye');
+    }
+}
+</script>
+{% endblock %}
